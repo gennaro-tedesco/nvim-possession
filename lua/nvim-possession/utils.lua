@@ -38,7 +38,8 @@ end
 ---@param file string
 ---@return table
 M.session_files = function(file)
-	if vim.fn.isdirectory(file) == 1 then
+	-- previewers can ask for entries that no longer exist; io.lines() would throw
+	if vim.fn.filereadable(file) == 0 then
 		return {}
 	end
 	local lines = {}
