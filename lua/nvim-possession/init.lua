@@ -4,6 +4,15 @@ local utils = require("nvim-possession.utils")
 
 local M = {}
 
+---fzf-lua calls actions with an empty selection when the query has no matches
+---(e.g. "execute-silent" actions created by the "hide" profile)
+---@param selected string[]|nil
+---@return string|nil
+local function selected_name(selected)
+	local name = type(selected) == "table" and selected[1] or nil
+	return type(name) == "string" and name ~= "" and name or nil
+end
+
 ---expose the following interfaces:
 ---require("nvim-possession").new()
 ---require("nvim-possession").list()
@@ -37,7 +46,10 @@ M.setup = function(user_opts)
 
 		local name = vim.fn.input("name: ")
 		if name ~= "" then
-			if next(vim.fs.find(name, { path = user_config.sessions.sessions_path })) == nil then
+			-- Neovim >= 0.13 returns the collected errors as a second value;
+			-- assigning to one local discards it on both old and new versions
+			local matches = vim.fs.find(name, { path = user_config.sessions.sessions_path })
+			if next(matches) == nil then
 				vim.cmd.mksession({ args = { user_config.sessions.sessions_path .. name } })
 				vim.g[user_config.sessions.sessions_variable] = vim.fs.basename(name)
 				vim.notify(
@@ -70,9 +82,13 @@ M.setup = function(user_opts)
 	end
 
 	---load selected session
-	---@param selected string
+	---@param selected string[]|nil
 	M.load = function(selected)
-		local session = user_config.sessions.sessions_path .. selected[1]
+		local name = selected_name(selected)
+		if name == nil then
+			return
+		end
+		local session = user_config.sessions.sessions_path .. name
 		if user_config.autoswitch.enable and vim.g[user_config.sessions.sessions_variable] ~= nil then
 			utils.autoswitch(user_config)
 		end
@@ -85,9 +101,13 @@ M.setup = function(user_opts)
 	fzf.config.set_action_helpstr(M.load, "load-session")
 
 	---delete selected session
-	---@param selected string
+	---@param selected string[]|nil
 	M.delete_selected = function(selected)
-		local session = user_config.sessions.sessions_path .. selected[1]
+		local name = selected_name(selected)
+		if name == nil then
+			return
+		end
+		local session = user_config.sessions.sessions_path .. name
 		local confirm = vim.fn.confirm("delete session?", "&Yes\n&No", 2)
 		if confirm == 1 then
 			os.remove(session)
@@ -118,10 +138,13 @@ M.setup = function(user_opts)
 	end
 
 	---rename selected session
-	---@param selected string
+	---@param selected string[]|nil
 	M.rename_selected = function(selected)
 		local session_path = user_config.sessions.sessions_path
-		local old_name = selected[1]
+		local old_name = selected_name(selected)
+		if old_name == nil then
+			return
+		end
 		local old_file_path = session_path .. old_name
 		local new_name = vim.fn.input("Enter new name for the session: ", old_name)
 
