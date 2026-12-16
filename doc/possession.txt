@@ -1,4 +1,5 @@
-*possession.txt*       For Neovim >= 0.8.0      Last change: 2025 September 04
+*possession.txt*
+                          For Neovim >= 0.8.0    Last change: 2026 December 16
 
 ==============================================================================
 Table of Contents                               *possession-table-of-contents*
@@ -93,7 +94,7 @@ particular the default location folder for sessions is `vim.fn.stdpath("data")
 however if you really want to do so:
 
 >lua
-    
+
     require("nvim-possession").setup({
         sessions = {
             sessions_path = ... -- folder to look for sessions, must be a valid existing path
@@ -101,14 +102,14 @@ however if you really want to do so:
             sessions_icon = ...-- string: shows icon both in the prompt and in the statusline
             sessions_prompt = ... -- fzf prompt string
         },
-    
+
         autoload = false, -- whether to autoload sessions in the cwd at startup
         autosave = true, -- whether to autosave loaded sessions before quitting
         autoswitch = {
             enable = false -- whether to enable autoswitch
             exclude_ft = {}, -- list of filetypes to exclude from autoswitch
         }
-    
+
         save_hook = nil -- callback, function to execute before saving a session
                         -- useful to update or cleanup global variables for example
         post_hook = nil -- callback, function to execute after loading a session
@@ -117,7 +118,7 @@ however if you really want to do so:
                         --     require('FTerm').open()
                         --     require("nvim-tree.api").tree.toggle()
                         -- end
-    
+
         ---@type possession.Hls
         fzf_hls = { -- highlight groups for the sessions and preview windows
             normal = "Normal",
@@ -170,7 +171,7 @@ session in the current working directory exists, you can either specify
 
 to be presented with a fuzzy prompt or default automatically to load the
 topmost sorted session (see `sort = require("nvim-possession.sorting")` in
-|possession-usage|).
+Usage).
 
 Sessions are automatically saved before quitting, should buffers be added or
 removed to them. This defaults to `true` (as it is generally expected
@@ -234,7 +235,7 @@ want to keep the tabline clean. To do so, you can use:
             for _, win in ipairs(vim.api.nvim_list_wins()) do
                 visible_buffers[vim.api.nvim_win_get_buf(win)] = true
             end
-    
+
             local buflist = vim.api.nvim_list_bufs()
             for _, bufnr in ipairs(buflist) do
                 if visible_buffers[bufnr] == nil then -- Delete buffer if not visible
@@ -254,7 +255,7 @@ restoring file tree or file managers, or open up terminal windows or fuzzy
 finders or set specific options. To do so you can use
 
 >lua
-    
+
     require("nvim-possession").setup({
         post_hook = function()
             require("FTerm").open()
@@ -271,7 +272,7 @@ You can call `require("nvim-possession").status()` as component in your
 statusline, for example with `lualine` you would have
 
 >lua
-    
+
     lualine.setup({
         sections = {
             lualine_a = ...
